@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Avatar Chibi Generator — FIXED</title>
+
+  <style>
+    :root{ --bg:#f8f6ff; --card:#fff; --accent:#7b2cff }
+    body{font-family:Inter, system-ui; background:var(--bg); margin:0; padding:28px; color:#222}
+    .wrap{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:360px 1fr;gap:22px;}
+    .card{background:var(--card);padding:18px;border-radius:12px;box-shadow:0 6px 20px rgba(15,15,15,0.06)}
+    svg{width:280px;height:280px}
+    .avatar-stage{width:320px;height:320px;background:white;border-radius:18px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+    button,select,input{padding:8px;border-radius:8px;border:1px solid #ddd}
+    .btn{background:var(--accent);color:white;border:none;cursor:pointer}
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>Avatar Chibi Generator — FIXED</h1>
+
+      <!-- Controls -->
+      <div>
+        <label>Ảnh nền nhân vật</label><br>
+        <input type="file" id="baseImageInput">
+      </div>
+
+      <br>
+      <label>Giới tính</label><br>
+      <select id="gender">
+        <option value="female">Nữ</option>
+        <option value="male">Nam</option>
+        <option value="neutral">Trung tính</option>
+      </select>
+
+      <br><br>
+      <label>Kiểu tóc</label><br>
+      <select id="hairStyle">
+        <option value="short">Ngắn</option>
+        <option value="long">Dài</option>
+        <option value="ponytail">Đuôi ngựa</option>
+        <option value="bangs">Tóc mái</option>
+      </select>
+
+      <br><br>
+      <label>Màu tóc</label><br>
+      <input type="color" id="hairColorPicker" value="#d96bff">
+
+      <br><br>
+      <label>Trang phục</label><br>
+      <select id="outfit">
+        <option value="casual">Casual</option>
+        <option value="fantasy">Fantasy</option>
+        <option value="sailor">Sailor</option>
+        <option value="school">Trường học</option>
+      </select>
+
+      <br><br>
+      <label>Phong cách</label><br>
+      <select id="style">
+        <option value="chibi">Chibi</option>
+        <option value="anime">Anime</option>
+        <option value="flat">Flat</option>
+      </select>
+
+      <br><br>
+      <button class="btn" id="downloadBtn">Tải xuống PNG</button>
+      <button id="resetBtn">Đặt lại</button>
+    </div>
+
+    <div class="card">
+      <div class="avatar-stage">
+        <svg id="avatarSVG" viewBox="0 0 200 200">
+          <image id="layer-base" x="0" y="0" width="200" height="200" preserveAspectRatio="xMidYMid slice"/>
+          <g id="layer-body"></g>
+          <g id="layer-clothes"></g>
+          <g id="layer-hair"></g>
+          <g id="layer-face"></g>
+        </svg>
+      </div>
+      <p>Preview hoạt động OK.</p>
+    </div>
+  </div>
+
+<script>
+const avatarSVG = document.getElementById("avatarSVG");
+const layerBase = document.getElementById("layer-base");
+const layerBody = document.getElementById("layer-body");
+const layerClothes = document.getElementById("layer-clothes");
+const layerHair = document.getElementById("layer-hair");
+const layerFace = document.getElementById("layer-face");
+
+const genderEl = document.getElementById("gender");
+const hairStyleEl = document.getElementById("hairStyle");
+const hairColorPicker = document.getElementById("hairColorPicker");
+const outfitEl = document.getElementById("outfit");
+const styleEl = document.getElementById("style");
+
+function clearLayers() {
+  layerBody.innerHTML = "";
+  layerClothes.innerHTML = "";
+  layerHair.innerHTML = "";
+  layerFace.innerHTML = "";
+}
+
+function render() {
+  clearLayers();
+
+  const gender = genderEl.value;
+  const hairStyle = hairStyleEl.value;
+  const hairColor = hairColorPicker.value;
+  const outfit = outfitEl.value;
+  const style = styleEl.value;
+
+  // Body
+  const bodyColor = gender === "female" ? "#ffecec" :
+                    gender === "male" ? "#e7f0ff" :
+                    "#f3f3f3";
+
+  layerBody.innerHTML = `
+    <g transform="translate(100,110)">
+      <ellipse cx="0" cy="10" rx="48" ry="52" fill="${bodyColor}" stroke="#ddd"/>
+    </g>
+  `;
+
+  // Clothes
+  let clothes = "";
+  if(outfit==="casual") clothes = `<rect x="-46" y="-10" width="92" height="48" rx="10" fill="#ffe0f7"/>`;
+  if(outfit==="fantasy") clothes = `<path d="M-46,20 q46,30 92,0 v-30 q-46,30 -92,0z" fill="#e8f4ff"/>`;
+  if(outfit==="sailor") clothes = `<rect x="-46" y="-12" width="92" height="44" rx="10" fill="#e0f7ff"/>`;
+  if(outfit==="school") clothes = `<rect x="-46" y="-12" width="92" height="44" rx="6" fill="#fff2d9"/>`;
+
+  layerClothes.innerHTML = `<g transform="translate(100,110)">${clothes}</g>`;
+
+  // Face
+  const eyes = style==="flat"
+    ? `<rect x="-18" y="-6" width="8" height="6" rx="2" fill="#222"/>
+       <rect x="10" y="-6" width="8" height="6" rx="2" fill="#222"/>`
+    : `<ellipse cx="-14" cy="-6" rx="6" ry="6" fill="#111"/>
+       <ellipse cx="12" cy="-6" rx="6" ry="6" fill="#111"/>`;
+
+  layerFace.innerHTML = `
+    <g transform="translate(100,70)">
+      <circle cx="0" cy="0" r="46" fill="#fff1e8" stroke="#f0cfcf"/>
+      ${eyes}
+      <path d="M-8,12 q8,8 16,0" stroke="#a33" fill="none" stroke-width="2"/>
+    </g>
+  `;
+
+  // Hair
+  let hair = "";
+  if(hairStyle==="short")
+    hair = `<path d="M-48,18 q48,-48 96,0 q-48,-20 -96,0z" fill="${hairColor}"/>`;
+  if(hairStyle==="long")
+    hair = `<path d="M-60,8 q60,-64 120,0 v80 q-60,-40 -120,0z" fill="${hairColor}"/>`;
+  if(hairStyle==="ponytail")
+    hair = `<path d="M-46,16 q46,-46 92,0 q-46,-10 -92,0z" fill="${hairColor}"/>
+            <ellipse cx="62" cy="62" rx="20" ry="26" fill="${hairColor}"/>`;
+  if(hairStyle==="bangs")
+    hair = `<path d="M-56,10 q56,-56 112,0 v28 q-56,-28 -112,0z" fill="${hairColor}"/>`;
+
+  layerHair.innerHTML = `<g transform="translate(100,52)">${hair}</g>`;
+}
+
+// Chọn ảnh nền → cập nhật SVG
+document.getElementById("baseImageInput").addEventListener("change", e=>{
+  const f = e.target.files[0];
+  if(!f) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    layerBase.setAttribute("href", ev.target.result);
+    render();
+  };
+  r.readAsDataURL(f);
+});
+
+// Export PNG
+document.getElementById("downloadBtn").addEventListener("click", async () => {
+  const canvas = document.createElement("canvas");
+  canvas.width = 800;
+  canvas.height = 800;
+  const ctx = canvas.getContext("2d");
+
+  // SVG → PNG
+  const rawSVG = new XMLSerializer().serializeToString(avatarSVG);
+  const svgBase64 = btoa(unescape(encodeURIComponent(rawSVG)));
+  const img = new Image();
+  img.src = "data:image/svg+xml;base64," + svgBase64;
+
+  await new Promise(resolve=>{
+    img.onload = ()=>{ ctx.drawImage(img,0,0,800,800); resolve(); };
+  });
+
+  const a = document.createElement("a");
+  a.download = "avatar_chibi.png";
+  a.href = canvas.toDataURL("image/png");
+  a.click();
+});
+
+// Reset
+document.getElementById("resetBtn").addEventListener("click", ()=>{
+  genderEl.value="female";
+  hairStyleEl.value="long";
+  hairColorPicker.value="#d96bff";
+  outfitEl.value="casual";
+  styleEl.value="chibi";
+  layerBase.setAttribute("href","");
+  render();
+});
+
+[genderEl, hairStyleEl, hairColorPicker, outfitEl, styleEl].forEach(el=>{
+  el.addEventListener("change", render);
+});
+
+render();
+</script>
+</body>
+</html>
